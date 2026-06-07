@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b0e14">
+<meta name="robots" content="noindex, nofollow">
+<title>Opendoor Pairing — Training Flow</title>
+<style>
+  :root{
+    --bg:#0b0e14; --panel:#141926; --panel2:#1c2333; --line:#2a3346;
+    --txt:#e6ebf5; --mut:#8a96ad; --acc:#4f9dff; --acc2:#22d3a6;
+    --warn:#ffb454; --ai:#4f9dff; --noai:#22d3a6; --bad:#ff6b6b; --accc:#4f9dff;
+    --r:16px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--txt);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+    line-height:1.55}
+  .wrap{max-width:760px;margin:0 auto;padding:18px 16px 60px}
+  .head{display:flex;align-items:flex-start;gap:12px;margin-bottom:4px}
+  h1{font-size:19px;margin:0;letter-spacing:-.02em;flex:1}
+  .sub{color:var(--mut);font-size:13px;margin-bottom:14px}
+  .lang{display:flex;border:1px solid var(--line);border-radius:20px;overflow:hidden;flex:0 0 auto}
+  .lang button{background:var(--panel);color:var(--mut);border:0;padding:6px 12px;font-size:12px;
+    font-weight:800;cursor:pointer}
+  .lang button.on{background:var(--accc);color:#06101e}
+
+  .spine{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);
+    border-radius:var(--r);padding:12px 14px;margin-bottom:14px}
+  .spine .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-weight:700;font-size:13.5px}
+  .spine .row b{color:var(--acc)}
+  .arrow{color:var(--mut)}
+  .beat{margin-top:8px;color:var(--mut);font-size:12.5px}
+  .beat code{background:#0e1422;border:1px solid var(--line);color:var(--acc2);
+    padding:1px 7px;border-radius:20px;font-size:12px}
+
+  .toggle{display:flex;gap:8px;margin:6px 0 16px}
+  .toggle button{flex:1;border:1px solid var(--line);background:var(--panel);color:var(--mut);
+    padding:12px 8px;border-radius:12px;font-size:14px;font-weight:700;cursor:pointer;transition:.15s}
+  .toggle button .t{font-size:11px;font-weight:600;color:var(--mut);display:block}
+  .toggle button.on[data-m="ai"]{border-color:var(--ai);background:#11203a;color:#fff}
+  .toggle button.on[data-m="noai"]{border-color:var(--noai);background:#0f2a23;color:#fff}
+  .toggle button.on .t{color:#cfe}
+
+  .map{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}
+  .node{display:flex;align-items:center;gap:7px;background:var(--panel);border:1px solid var(--line);
+    border-radius:30px;padding:6px 11px 6px 7px;font-size:12.5px;color:var(--mut);cursor:pointer;
+    font-weight:600;transition:.15s}
+  .node .n{width:20px;height:20px;border-radius:50%;background:#0e1422;border:1px solid var(--line);
+    display:grid;place-items:center;font-size:11px;color:var(--mut)}
+  .node.done{color:var(--txt)}
+  .node.cur{background:var(--accc);border-color:var(--accc);color:#06101e}
+  .node.cur .n{background:#06101e;color:#fff;border-color:#06101e}
+
+  .card{background:linear-gradient(180deg,var(--panel),#10141f);border:1px solid var(--line);
+    border-radius:var(--r);overflow:hidden;min-height:300px}
+  .card .top{padding:14px 16px;border-bottom:1px solid var(--line);
+    display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .badge{font-size:11px;font-weight:800;letter-spacing:.08em;padding:3px 9px;border-radius:20px;
+    background:#0e1422;border:1px solid var(--accc);color:var(--accc)}
+  .card h2{margin:0;font-size:21px;letter-spacing:-.02em}
+  .card .aioff{margin-left:auto;font-size:11px;font-weight:800;color:var(--warn);
+    border:1px solid var(--warn);border-radius:20px;padding:2px 9px}
+  .sec{padding:12px 16px;border-bottom:1px solid #1a2030}
+  .sec:last-child{border-bottom:0}
+  .sec h3{margin:0 0 7px;font-size:12px;letter-spacing:.04em;color:var(--mut);text-transform:uppercase;
+    display:flex;align-items:center;gap:6px}
+  .sec ul{margin:0;padding-left:18px}
+  .sec li{margin:3px 0;font-size:14.5px}
+  .say{background:#0e1422;border:1px solid var(--line);border-left:3px solid var(--acc2);
+    border-radius:10px;padding:9px 12px}
+  .say .en{font-size:15px;font-weight:600}
+  .say .note{color:var(--mut);font-size:12.5px;margin-top:3px}
+  .watch li{color:#f0d9a8}
+  .danger{color:var(--bad);font-weight:600}
+
+  .nav{display:flex;align-items:center;gap:10px;margin-top:14px}
+  .nav button{flex:1;border:1px solid var(--line);background:var(--panel2);color:var(--txt);
+    padding:14px;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer}
+  .nav button:disabled{opacity:.35}
+  .nav button.primary{background:var(--accc);color:#06101e;border-color:var(--accc)}
+  .prog{flex:0 0 auto;color:var(--mut);font-size:13px;font-weight:700;min-width:42px;text-align:center}
+  .bar{height:4px;background:#10141f;border-radius:4px;margin-top:12px;overflow:hidden}
+  .bar i{display:block;height:100%;background:var(--accc);transition:width .25s}
+
+  details{margin-top:14px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+  summary{padding:12px 14px;font-weight:700;cursor:pointer;font-size:14px;list-style:none}
+  summary::-webkit-details-marker{display:none}
+  summary::before{content:"▸ ";color:var(--mut)}
+  details[open] summary::before{content:"▾ "}
+  details .body{padding:0 14px 12px}
+  details .body p{margin:7px 0;font-size:14px}
+  details .body .en{font-weight:600}
+  details .body .note{color:var(--mut);font-size:12.5px}
+  .winlose{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+  .winlose>div{border:1px solid var(--line);border-radius:12px;padding:11px 13px;font-size:13px}
+  .winlose .w{border-color:#1f6b52}.winlose .w h4{color:var(--acc2)}
+  .winlose .l{border-color:#6b2f2f}.winlose .l h4{color:var(--bad)}
+  .winlose h4{margin:0 0 6px;font-size:12px}
+  .winlose ul{margin:0;padding-left:16px}.winlose li{margin:3px 0}
+  .foot{color:var(--mut);font-size:12px;text-align:center;margin-top:22px;line-height:1.7}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <h1 id="h1"></h1>
+    <div class="lang">
+      <button data-l="ko" onclick="setLang('ko')">KO</button>
+      <button data-l="en" onclick="setLang('en')">EN</button>
+    </div>
+  </div>
+  <div class="sub" id="sub"></div>
+
+  <div class="spine">
+    <div class="row" id="spineRow"></div>
+    <div class="beat" id="beat"></div>
+  </div>
+
+  <div class="toggle">
+    <button data-m="ai" onclick="setMode('ai')"></button>
+    <button data-m="noai" onclick="setMode('noai')"></button>
+  </div>
+
+  <div class="map" id="map"></div>
+  <div class="card" id="card"></div>
+
+  <div class="nav">
+    <button id="prev" onclick="go(-1)"></button>
+    <span class="prog" id="prog"></span>
+    <button id="next" class="primary" onclick="go(1)"></button>
+  </div>
+  <div class="bar"><i id="barfill"></i></div>
+
+  <div class="winlose" id="winlose"></div>
+  <details><summary id="stuckH"></summary><div class="body" id="stuckBody"></div></details>
+  <div class="foot" id="foot"></div>
+</div>
+
+<script>
+const UI = {
+  h1:{ko:'Opendoor 페어링 — 훈련 플로우', en:'Opendoor Pairing — Training Flow'},
+  sub:{ko:'페어링 2라운드 = 🤖 AI 쓰는 것 / ✋ 안 쓰는 것. 한 단계씩 넘기며 반복해서 몸에 익혀라.',
+       en:'Two pairing rounds = 🤖 with AI / ✋ without. Step through it and repeat until it\'s muscle memory.'},
+  spine:{ko:['생각 먼저','작게 실행','매 조각 검증','결정은 내가'],
+         en:['Think first','Execute small','Verify each piece','Own the decision']},
+  spineLabel:{ko:'척추', en:'Spine'},
+  beat:{ko:'매 단계 3박자', en:'3 beats every step'},
+  mAi:{t:{ko:'🤖 AI 페어링', en:'🤖 AI pairing'}, s:{ko:'AI를 몰고 검증', en:'Drive & verify the AI'}},
+  mNo:{t:{ko:'✋ AI 없이', en:'✋ No AI'}, s:{ko:'사고·복잡도·협업', en:'Reasoning · complexity · collaboration'}},
+  doH:{ko:'🛠 내가 할 것', en:'🛠 What I do'},
+  sayH:{ko:'🗣 소리 내어', en:'🗣 Say it out loud'},
+  watchH:{ko:'👀 뭘 봐 / 조심', en:'👀 Watch / avoid'},
+  prev:{ko:'← 이전', en:'← Back'},
+  next:{ko:'다음 →', en:'Next →'},
+  restart:{ko:'↻ 다시 훈련', en:'↻ Restart'},
+  winH:{ko:'✅ 이기는 신호', en:'✅ Winning signals'},
+  loseH:{ko:'❌ 지는 신호', en:'❌ Losing signals'},
+  win:{ko:['프롬프트/코드 전에 접근을 말로','작은 조각 단위 + 매 줄 검증','복잡도·자료구조 직접 말함','트레이드오프로 반박, 좋은 지적엔 입장 변경','"여기선 AI 안 쓴다"를 소리 내어'],
+       en:['State the approach before prompting/coding','Small pieces + verify every line','State complexity & data structure yourself','Push back via tradeoffs; change your mind on good points','Say out loud "I won\'t use AI here"']},
+  lose:{ko:['문제를 AI에 붙이고 첫 출력이 접근을 정함','큰 블록 붙여넣기(vibe coding)','"looks right"라서 수락','"AI가 썼으니" 복잡도 생략','침묵 — 내레이션 없는 화면'],
+        en:['Paste the problem into AI; its first output sets the approach','Pasting big blocks (vibe coding)','Accepting because it "looks right"','Skipping complexity because "the AI wrote it"','Silence — an un-narrated screen']},
+  stuckH:{ko:'🆘 막혔을 때 (안전한 회복 문장)', en:'🆘 When you\'re stuck (safe recovery lines)'},
+  stuck:[
+    {en:'"Give me a second to think this through — I\'d rather get it right than fast."', n:{ko:'잠깐 정리할 시간을. 빨리보다 정확히.', en:'Buy a moment — right over fast.'}},
+    {en:'"Honestly, I don\'t know that off the top of my head — but here\'s how I\'d find out."', n:{ko:'바로는 모름 + 방법론 = 합격 답.', en:'"I don\'t know" + a method = a passing answer.'}},
+    {en:'"That\'s the edge of what I\'ve verified myself — below that I\'d be guessing."', n:{ko:'내 이해의 가장자리에서 깨끗이 멈춤.', en:'Stop cleanly at the edge of what you\'ve verified.'}},
+    {en:'"Good catch — you\'re right, I missed that. Let me fix it."', n:{ko:'즉시 인정, 방어 0.', en:'Own it instantly, zero defensiveness.'}},
+  ],
+  foot:{ko:'비공개 호스팅 — 검색 미색인. 상세 레퍼런스: 같은 폴더의 00-CHEATSHEET.md · 04-english.md',
+        en:'Private hosting — not indexed. Full reference: 00-CHEATSHEET.md · 04-english.md in the same folder.'},
+};
+
+const FLOWS = {
+  ai:{ color:'#4f9dff', steps:[
+    { badge:'1 · FRAME', title:{ko:'문제 정의',en:'Frame the problem'}, aioff:true,
+      do:[{ko:'문제를 내 말로 재진술',en:'Restate the problem in my own words'},{ko:'입력 / 출력 / 성공 기준',en:'Inputs / outputs / success criterion'},{ko:'뭘 최적화하나 — 속도? 정확성? scale?',en:'What am I optimizing for — speed? correctness? scale?'}],
+      say:{en:'"Before I write anything — here\'s what we\'re optimizing for, and the two approaches I\'m weighing."', n:{ko:'키보드 잡기 전, 최적화 대상과 두 접근을 먼저.',en:'Name the goal and your two approaches before touching the keyboard.'}},
+      watch:[{ko:'아직 프롬프트 금지',en:'Don\'t prompt yet'},{ko:'AI가 문제를 프레임하면 AI가 해법을 소유한다',en:'If the AI frames the problem, the AI owns the solution'}] },
+    { badge:'2 · PLAN', title:{ko:'접근 선택',en:'Pick the approach'}, aioff:true,
+      do:[{ko:'알고리즘·자료구조를 <b>내가</b> 선택',en:'<b>I</b> choose the algorithm & data structure'},{ko:'복잡도를 소리 내어 (O(n)…)',en:'State the complexity out loud (O(n)…)'},{ko:'트레이드오프 하나 명명',en:'Name one tradeoff'},{ko:'무엇을 위임 / 직접 할지 결정',en:'Decide what to delegate vs. write myself'}],
+      say:{en:'"I\'ll start with the boring solution — O(n) with a hash map; the tradeoff is memory."', n:{ko:'boring 먼저. 복잡도와 트레이드오프 명시.',en:'Boring first. State complexity and the tradeoff.'}},
+      watch:[{ko:'설계 결정은 AI에 <b>절대</b> 안 넘긴다 ← 단 하나의 철칙',en:'<b>Never</b> hand the design decision to the AI ← the one hard rule'}] },
+    { badge:'3 · DELEGATE', title:{ko:'좁게 위임',en:'Delegate narrowly'},
+      do:[{ko:'핵심 함수 <b>하나만</b> 프롬프트',en:'Prompt for <b>just the core function</b>'},{ko:'읽기 전 기대 결과를 먼저 말함',en:'State the expected output before reading it'},{ko:'diff로 작은 증분 요청',en:'Ask for small increments as a diff'}],
+      say:{en:'"I\'ll have it scaffold just the core function so I can verify the logic myself — I expect a single loop with a hash map."', n:{ko:'전체 말고 핵심 함수만. 기대를 선언.',en:'Just the core function, not the whole thing. Declare your expectation.'}},
+      watch:[{ko:'<span class="danger">"이거 풀어줘" + 큰 블록 = vibe coding (감점)</span>',en:'<span class="danger">"Solve this" + a big block = vibe coding (penalized)</span>'},{ko:'리뷰 가능한 가장 작은 단위만',en:'Only the smallest reviewable unit'}] },
+    { badge:'4 · VERIFY', title:{ko:'의심하고 검증',en:'Doubt & verify'},
+      do:[{ko:'매 줄 주니어 PR처럼 읽기',en:'Read every line like a junior\'s PR'},{ko:'체크: ① 의도 일치 ② 해피패스 손추적 ③ 엣지(empty/null/dup/overflow)',en:'Check: ① intent match ② trace the happy path by hand ③ edges (empty/null/dup/overflow)'},{ko:'돌려본다',en:'Run it'}],
+      say:{en:'"Plausible, but I don\'t trust the empty-input case — let me run it."', n:{ko:'그럴듯해도 엣지는 못 믿어 → 실행.',en:'Plausible isn\'t trusted on edges → run it.'}},
+      watch:[{ko:'의도 일치 — 약간 다른 문제를 잘 푼 건 쓰레기',en:'Intent match — a clean solution to a slightly different problem is garbage'},{ko:'<span class="danger">"looks right"라서 수락 금지</span>',en:'<span class="danger">Never accept because it "looks right"</span>'},{ko:'알고리즘이면 복잡도·DB(인덱스/N+1)·날조 API 추가 점검',en:'For algorithms, also check complexity, DB (index/N+1), fabricated APIs'}] },
+    { badge:'5 · INTEGRATE', title:{ko:'직접 합침',en:'Wire it in myself'},
+      do:[{ko:'실제 코드에 <b>내가</b> 연결',en:'<b>I</b> wire it into the real code'},{ko:'end-to-end 재실행',en:'Re-run end-to-end'},{ko:'주변 의도와 맞는지 확인',en:'Confirm it fits the surrounding intent'}],
+      say:{en:'"Let me wire this in and re-run end-to-end before I move on."', n:{ko:'합치고 재실행 후 다음.',en:'Integrate and re-run, then move on.'}},
+      watch:[{ko:'컴파일 통과가 아니라 원래 의도와 맞는지',en:'Not "it compiles" — does it match the original intent'}] },
+    { badge:'6 · LOOP', title:{ko:'다음 조각 (+ 절제)',en:'Next piece (+ restraint)'},
+      do:[{ko:'다음 조각으로 DELEGATE→VERIFY→INTEGRATE 반복',en:'Repeat DELEGATE→VERIFY→INTEGRATE for the next piece'},{ko:'사소하면 직접 타이핑',en:'If it\'s trivial, just type it'}],
+      say:{en:'"This next bit is trivial — I\'ll just type it."', n:{ko:'언제 AI를 안 쓰는지 아는 것 = 강한 신호.',en:'Knowing when NOT to use AI = a strong signal.'}},
+      watch:[{ko:'매 라운드 최소 한 번 "여기선 AI 안 쓴다"를 소리 내어',en:'At least once per round, say out loud "I won\'t use AI here"'}] },
+    { badge:'7 · EDGE', title:{ko:'적대적 입력',en:'Adversarial inputs'},
+      do:[{ko:'empty / dup / overflow / null 을 <b>내가</b> 주도',en:'<b>I</b> drive empty / dup / overflow / null myself'},{ko:'선택적으로 AI에 "뭘 놓쳤나" → 답을 판정',en:'Optionally ask the AI "what am I missing?" → judge its answer'}],
+      say:{en:'"Let me ask what I\'m missing — not to decide for me, just to pressure-test my approach."', n:{ko:'결정 위임 아님, 압박 테스트만.',en:'Not delegating the decision — just pressure-testing.'}},
+      watch:[{ko:'AI 답도 검증 — false positive는 소리 내어 버림',en:'Verify the AI\'s answer too — discard false positives out loud'}] },
+    { badge:'8 · CLOSE', title:{ko:'마무리',en:'Wrap up'},
+      do:[{ko:'솔루션 워크스루',en:'Walk through the solution'},{ko:'시간·공간 복잡도 말함',en:'State time & space complexity'},{ko:'더 있으면 단단히 할 것 명명',en:'Name what you\'d harden with more time'}],
+      say:{en:'"Time and space are X; with more time I\'d harden Y."', n:{ko:'복잡도 + 더 할 것까지.',en:'Complexity + what you\'d improve.'}},
+      watch:[{ko:'끝까지 침묵 금지 — 판단을 소리 내어',en:'Don\'t go silent at the end — narrate your judgment'}] },
+  ]},
+  noai:{ color:'#22d3a6', steps:[
+    { badge:'1 · CLARIFY', title:{ko:'명료화',en:'Clarify'},
+      do:[{ko:'파트너에게: 입력 / 출력 / 예상 scale / 엣지',en:'Ask the partner: inputs / outputs / expected scale / edges'},{ko:'가정을 명시적으로',en:'State assumptions explicitly'}],
+      say:{en:'"Quick clarifying questions — what\'s the expected scale, and how should I handle empty or duplicate input?"', n:{ko:'규모와 엣지를 먼저 묻는다.',en:'Ask about scale and edges first.'}},
+      watch:[{ko:'"내 가정이 틀리면 멈춰 달라" — 협업적으로',en:'"Stop me if any assumption is off" — collaboratively'}] },
+    { badge:'2 · APPROACH', title:{ko:'접근을 소리 내어',en:'Approach out loud'},
+      do:[{ko:'알고리즘 + 복잡도를 <b>직접</b> 말함',en:'State the algorithm + complexity <b>myself</b>'},{ko:'boring/검증된 것 먼저',en:'Boring/proven first'}],
+      say:{en:'"Brute force is O(n²); with a hash map I can get O(n), trading some memory. I\'ll start there."', n:{ko:'복잡도를 살아있게, boring 먼저.',en:'Keep complexity live, boring first.'}},
+      watch:[{ko:'데이터 모양을 먼저 보면 알고리즘이 따라온다',en:'Look at the data shape first and the algorithm follows'}] },
+    { badge:'3 · PLAN', title:{ko:'파트너와 합의',en:'Agree with partner'},
+      do:[{ko:'플랜 합의',en:'Agree on the plan'},{ko:'검증 전략을 미리 선언',en:'Declare the verification strategy upfront'},{ko:'까다로운 부분 명명',en:'Name the tricky part'}],
+      say:{en:'"Here\'s my plan — stop me if you\'d take a different angle. I\'ll verify with these cases as I go."', n:{ko:'파트너를 페어로 끌어들임.',en:'Pull the partner in as a pair.'}},
+      watch:[{ko:'"what would you prefer here?" — 협업 신호',en:'"What would you prefer here?" — a collaboration signal'}] },
+    { badge:'4 · BUILD', title:{ko:'작게 + 손추적',en:'Small + hand-trace'},
+      do:[{ko:'한 함수씩',en:'One function at a time'},{ko:'손으로 입력 하나 추적',en:'Trace one input by hand'},{ko:'변경마다 실행',en:'Run after each change'}],
+      say:{en:'"Let me trace one input through this by hand to confirm it before moving on."', n:{ko:'모양 말고 값을 따라간다.',en:'Follow the values, not the shape.'}},
+      watch:[{ko:'복잡도 살아있게, 매 단계 실행',en:'Keep complexity live, run every step'}] },
+    { badge:'5 · EDGE', title:{ko:'엣지 케이스',en:'Edge cases'},
+      do:[{ko:'empty / dup / overflow / null 직접 짚고 처리',en:'Call out and handle empty / dup / overflow / null myself'}],
+      say:{en:'"Now the edge cases — empty, duplicates, overflow. Let me handle each."', n:{ko:'면접관이 듣고 싶은 바로 그것.',en:'Exactly what the interviewer wants to hear.'}},
+      watch:[{ko:'엣지를 내가 먼저 꺼낸다 — 지적받기 전에',en:'Raise edges myself — before being prompted'}] },
+    { badge:'6 · CLOSE', title:{ko:'마무리',en:'Wrap up'},
+      do:[{ko:'솔루션 워크스루',en:'Walk through the solution'},{ko:'시간·공간 복잡도',en:'Time & space complexity'},{ko:'더 있으면 단단히 할 것',en:'What you\'d harden with more time'}],
+      say:{en:'"Time and space are X; with more time I\'d add Y."', n:{ko:'결정력 + 협업을 동시에.',en:'Decisiveness + collaboration at once.'}},
+      watch:[{ko:'"I\'ll make a call and keep moving — push back if you disagree."',en:'"I\'ll make a call and keep moving — push back if you disagree."'}] },
+  ]}
+};
+
+let lang='ko', mode='ai', i=0;
+const L = o => (o && o[lang]!==undefined) ? o[lang] : o;
+
+function setLang(l){ lang=l;
+  document.documentElement.lang=l;
+  document.querySelectorAll('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.l===l));
+  renderAll();
+}
+function setMode(m){ mode=m; i=0;
+  document.querySelectorAll('.toggle button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
+  document.documentElement.style.setProperty('--accc', FLOWS[m].color);
+  renderAll();
+}
+function go(d){ const n=FLOWS[mode].steps.length; i=Math.max(0,Math.min(n-1,i+d)); render();
+  window.scrollTo({top:0,behavior:'smooth'}); }
+function jump(k){ i=k; render(); }
+function liB(arr){ return '<ul>'+arr.map(x=>'<li>'+L(x)+'</li>').join('')+'</ul>'; }
+
+function renderChrome(){
+  document.getElementById('h1').textContent=L(UI.h1);
+  document.getElementById('sub').textContent=L(UI.sub);
+  const sp=L(UI.spine);
+  document.getElementById('spineRow').innerHTML=
+    L(UI.spineLabel)+'&nbsp; '+sp.map(s=>'<b>'+s+'</b>').join('<span class="arrow">→</span>');
+  document.getElementById('beat').innerHTML=
+    L(UI.beat)+' &nbsp; <code>I expect…</code> → <code>Let me verify…</code> → <code>Here\'s my call.</code>';
+  const a=document.querySelector('.toggle [data-m="ai"]'), no=document.querySelector('.toggle [data-m="noai"]');
+  a.innerHTML=L(UI.mAi.t)+'<span class="t">'+L(UI.mAi.s)+'</span>';
+  no.innerHTML=L(UI.mNo.t)+'<span class="t">'+L(UI.mNo.s)+'</span>';
+  document.getElementById('prev').textContent=L(UI.prev);
+  document.getElementById('winlose').innerHTML=
+    '<div class="w"><h4>'+L(UI.winH)+'</h4>'+liB(L(UI.win).map(x=>({ko:x,en:x})))+'</div>'+
+    '<div class="l"><h4>'+L(UI.loseH)+'</h4>'+liB(L(UI.lose).map(x=>({ko:x,en:x})))+'</div>';
+  document.getElementById('stuckH').textContent=L(UI.stuckH);
+  document.getElementById('stuckBody').innerHTML=UI.stuck.map(s=>
+    '<p><span class="en">'+s.en+'</span><br><span class="note">'+L(s.n)+'</span></p>').join('');
+  document.getElementById('foot').textContent=L(UI.foot);
+}
+
+function render(){
+  const f=FLOWS[mode], s=f.steps[i], n=f.steps.length;
+  document.getElementById('map').innerHTML=f.steps.map((st,k)=>
+    `<div class="node ${k<i?'done':''} ${k===i?'cur':''}" onclick="jump(${k})"><span class="n">${k+1}</span>${L(st.title)}</div>`).join('');
+  document.getElementById('card').innerHTML=
+    `<div class="top"><span class="badge">${s.badge}</span><h2>${L(s.title)}</h2>${s.aioff?'<span class="aioff">AI OFF</span>':''}</div>
+     <div class="sec"><h3>${L(UI.doH)}</h3>${liB(s.do)}</div>
+     <div class="sec"><h3>${L(UI.sayH)}</h3><div class="say"><div class="en">${s.say.en}</div><div class="note">${L(s.say.n)}</div></div></div>
+     <div class="sec watch"><h3>${L(UI.watchH)}</h3>${liB(s.watch)}</div>`;
+  document.getElementById('prog').textContent=`${i+1}/${n}`;
+  document.getElementById('prev').disabled=i===0;
+  const nx=document.getElementById('next');
+  if(i===n-1){ nx.textContent=L(UI.restart); nx.onclick=()=>{i=0;render();window.scrollTo({top:0,behavior:'smooth'});}; }
+  else { nx.textContent=L(UI.next); nx.onclick=()=>go(1); }
+  document.getElementById('barfill').style.width=((i+1)/n*100)+'%';
+}
+function renderAll(){ renderChrome(); render(); }
+
+document.addEventListener('keydown',e=>{ if(e.key==='ArrowRight')go(1); if(e.key==='ArrowLeft')go(-1); });
+document.querySelector('.lang [data-l="ko"]').classList.add('on');
+document.querySelector('.toggle [data-m="ai"]').classList.add('on');
+document.documentElement.style.setProperty('--accc', FLOWS.ai.color);
+renderAll();
+</script>
+</body>
+</html>
